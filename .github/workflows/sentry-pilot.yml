@@ -1,0 +1,54 @@
+name: Sentry live pilot (manual only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: relayguard-live-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    # Standard GitHub-hosted runner on the public repository only.
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the CPU-only inference stack
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: '2'
+          CMAKE_ARGS: '-DGGML_NATIVE=OFF -DGGML_OPENMP=ON'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install 'llama-cpp-python==0.3.38'
+      - name: Fetch and verify the exact open-weight model used locally
+        run: |
+          curl --fail --location --retry 2 --max-time 300 -o model.gguf 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf'
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model.gguf' | sha256sum --check
+      - name: Run six fictional cases with real CPU inference and live Sentry spans
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_AGENT_HINTS: '0'
+        run: |
+          if [ -z "$SENTRY_DSN" ]; then
+            echo 'Missing SENTRY_DSN; no upload attempted.' >&2
+            exit 1
+          fi
+          python agent.py --backend gguf --gguf model.gguf --model Qwen2.5-0.5B-Instruct-Q4_K_M --suite pilot --live --out evidence/live
+      - name: Summarize the measured run (not a cloud receipt)
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r=json.load(open('evidence/live/report.json'))
+          print('## Actual CPU pilot — Sentry delivery requested')
+          print('Cloud dashboard receipt must be independently checked.')
+          print('| Variant | Correct | Cases | Calls | Tokens |')
+          print('|---|---:|---:|---:|---:|')
+          for k,s in r['summary'].items():
+              print(f"| {k} | {s['correct']} | {s['cases']} | {s['model_calls']} | {s['input_tokens']+s['output_tokens']} |")
+          print('\n### Trace IDs')
+          for c in r['cases']:
+              print(f"- {c['case']} / {c['version']}: `{c['trace_id']}`")
+          PY
