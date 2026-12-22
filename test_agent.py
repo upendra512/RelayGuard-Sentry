@@ -1,7 +1,7 @@
 import unittest, tempfile, json, time
 from pathlib import Path
 import sentry_sdk
-from agent import CASES, ALL, Model, run_case, setup_tracing, summarize, validated_wire, verify_topic
+from agent import CASES, ALL, Model, parse_ollama_response, run_case, setup_tracing, summarize, validated_wire, verify_topic
 class RelayGuardTests(unittest.TestCase):
     def test_controlled_comparison(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -107,4 +107,15 @@ class RelayGuardTests(unittest.TestCase):
         for case,mode in invalid:
             with self.subTest(case=case,mode=mode),self.assertRaises(ValueError):
                 run_case(case,mode,model)
+    def test_local_model_response_contract_is_validated(self):
+        valid={"message":{"content":" ACCESS \n"},"prompt_eval_count":12,"eval_count":1}
+        self.assertEqual(parse_ollama_response(valid),("ACCESS",12,1))
+        for bad in (
+            {},
+            {**valid,"message":{"content":" "}},
+            {**valid,"prompt_eval_count":True},
+            {**valid,"eval_count":-1},
+        ):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                parse_ollama_response(bad)
 if __name__=="__main__":unittest.main()

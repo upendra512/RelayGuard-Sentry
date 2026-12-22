@@ -73,6 +73,16 @@ def validated_wire(wire,label):
     if expected and wire.get("status")=="ok" and wire.get("action")==expected: return "accept"
     return "invalid"
 
+def parse_ollama_response(result):
+    if not isinstance(result,dict) or not isinstance(result.get("message"),dict):
+        raise ValueError("Invalid local model response")
+    content=result["message"].get("content")
+    counts=(result.get("prompt_eval_count"),result.get("eval_count"))
+    if not isinstance(content,str) or not content.strip(): raise ValueError("Invalid local model response")
+    if any(isinstance(value,bool) or not isinstance(value,int) or value<0 for value in counts):
+        raise ValueError("Invalid local model token counts")
+    return content.strip(),counts[0],counts[1]
+
 class Model:
     def __init__(self, kind, name, gguf=None):
         self.kind, self.name = kind, name
@@ -100,7 +110,7 @@ class Model:
         # Fixed loopback endpoint only; never use paid hosted inference.
         req = urllib.request.Request("http://127.0.0.1:11434/api/chat", body, {"Content-Type":"application/json"})
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=120) as handle: result = json.load(handle)
-        return result["message"]["content"].strip(), result["prompt_eval_count"], result["eval_count"]
+        return parse_ollama_response(result)
 
 @dataclass
 class Result:
