@@ -96,4 +96,15 @@ class RelayGuardTests(unittest.TestCase):
     def test_wire_validation_fails_closed_for_unknown_routes(self):
         self.assertEqual(validated_wire({"status":"ok","action":"billing_review"},"UNKNOWN"),"invalid")
         self.assertEqual(validated_wire(None,"ACCESS"),"invalid")
+    def test_case_runner_rejects_invalid_experiment_inputs(self):
+        model=Model("fixture","test-fixture")
+        invalid=[
+            (("X","message","ACCESS","normal"),"unknown"),
+            (("X","message","UNKNOWN","normal"),"fixed"),
+            (("X","message","ACCESS","mystery"),"fixed"),
+            (("X","message","ACCESS"),"fixed"),
+        ]
+        for case,mode in invalid:
+            with self.subTest(case=case,mode=mode),self.assertRaises(ValueError):
+                run_case(case,mode,model)
 if __name__=="__main__":unittest.main()

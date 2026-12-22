@@ -127,7 +127,12 @@ class Result:
     cohort: str = "other"
 
 def run_case(case, mode, model):
+    if mode not in {"baseline","fixed","hardened"}: raise ValueError("Unknown agent variant")
+    if not isinstance(case,(tuple,list)) or len(case)!=4: raise ValueError("Case must have four fields")
     case_id, message, expected, fault = case
+    if not all(isinstance(value,str) for value in case): raise ValueError("Case fields must be strings")
+    if expected not in {*POLICIES,"REVIEW"}: raise ValueError("Unknown expected route")
+    if fault not in {"normal","transient","permanent","malformed","wrong_action"}: raise ValueError("Unknown fault fixture")
     target = "human_review" if fault in {"permanent","malformed","wrong_action"} or expected=="REVIEW" else POLICIES[expected]
     start = time.perf_counter()
     mt = tt = redundant = mismatches = policy_calls = guard_calls = 0
