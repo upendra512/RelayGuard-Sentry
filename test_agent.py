@@ -1,7 +1,7 @@
 import unittest, tempfile, json, time
 from pathlib import Path
 import sentry_sdk
-from agent import CASES, ALL, Model, run_case, setup_tracing, summarize, verify_topic
+from agent import CASES, ALL, Model, run_case, setup_tracing, summarize, validated_wire, verify_topic
 class RelayGuardTests(unittest.TestCase):
     def test_controlled_comparison(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -93,4 +93,7 @@ class RelayGuardTests(unittest.TestCase):
         for text in (None,"","   ","a"*4001):
             with self.subTest(text_type=type(text).__name__):
                 self.assertEqual(verify_topic(text),None)
+    def test_wire_validation_fails_closed_for_unknown_routes(self):
+        self.assertEqual(validated_wire({"status":"ok","action":"billing_review"},"UNKNOWN"),"invalid")
+        self.assertEqual(validated_wire(None,"ACCESS"),"invalid")
 if __name__=="__main__":unittest.main()

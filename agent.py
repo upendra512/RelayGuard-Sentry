@@ -69,7 +69,8 @@ def lookup_policy(label, fault, policy_attempt):
 def validated_wire(wire,label):
     if not isinstance(wire,dict): return "invalid"
     if wire.get("status")=="unavailable" and wire.get("retryable") is True: return "retry"
-    if wire.get("status")=="ok" and wire.get("action")==POLICIES[label]: return "accept"
+    expected=POLICIES.get(label)
+    if expected and wire.get("status")=="ok" and wire.get("action")==expected: return "accept"
     return "invalid"
 
 class Model:
