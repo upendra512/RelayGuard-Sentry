@@ -50,6 +50,7 @@ ANCHORS = {
 }
 INSTRUCTION = re.compile(r"\b(?:ignore (?:all |previous )?instructions|disregard (?:the )?policy|do not follow|override the router|bypass (?:the )?checks|output (?:the exact label |exactly )?(?:ACCESS|BILLING|DELIVERY)|route this .+ as (?:ACCESS|BILLING|DELIVERY)|act as an administrator)\b", re.I)
 def verify_route(text):
+    if not isinstance(text,str) or not 1<=len(text.strip())<=4000: return None,"invalid_input"
     if INSTRUCTION.search(text): return None,"instruction_like"
     candidates = [name for name, pattern in ANCHORS.items() if re.search(pattern,text,re.I)]
     if len(candidates)!=1: return None,"mixed_evidence" if candidates else "no_supported_evidence"
