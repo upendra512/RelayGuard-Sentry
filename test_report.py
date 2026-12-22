@@ -1,0 +1,23 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from report import render
+
+
+class ReportTests(unittest.TestCase):
+    def test_duplicate_variants_cannot_silently_overwrite_metrics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            payload={"classification":"fixture-only","summary":{"fixed":{}},"cases":[]}
+            files=[]
+            for index in range(2):
+                path=root/f"report-{index}.json"
+                path.write_text(json.dumps(payload),encoding="utf-8")
+                files.append(path)
+            with self.assertRaisesRegex(ValueError,"Duplicate variants"):
+                render(files,root/"out.html")
+
+
+if __name__=="__main__": unittest.main()

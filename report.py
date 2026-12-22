@@ -5,7 +5,13 @@ import json,argparse
 
 def render(files, out):
     reports=[json.loads(Path(f).read_text()) for f in files]
-    summaries={k:v for r in reports for k,v in r["summary"].items()}
+    summaries={}
+    for report in reports:
+        if not isinstance(report,dict) or not isinstance(report.get("summary"),dict) or not isinstance(report.get("cases"),list):
+            raise ValueError("Invalid report structure")
+        duplicate=summaries.keys() & report["summary"].keys()
+        if duplicate: raise ValueError("Duplicate variants across reports: "+", ".join(sorted(duplicate)))
+        summaries.update(report["summary"])
     cases=[x for r in reports for x in r["cases"]]
     mode_names={"baseline":"Legacy contract","fixed":"Contract fix","hardened":"Verified route"}
     modes=[m for m in mode_names if m in summaries]
