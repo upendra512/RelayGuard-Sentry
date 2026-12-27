@@ -123,6 +123,7 @@ class RelayGuardTests(unittest.TestCase):
         for bad in (
             {},
             {**valid,"message":{"content":" "}},
+            {**valid,"message":{"content":"A"*129}},
             {**valid,"prompt_eval_count":True},
             {**valid,"eval_count":-1},
         ):
