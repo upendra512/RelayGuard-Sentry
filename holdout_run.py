@@ -1,5 +1,5 @@
 """Paired post-freeze evaluation of existing guards, actual CPU inference only."""
-import argparse, hashlib, json, os
+import argparse, hashlib, json, os, time
 from dataclasses import asdict
 from pathlib import Path
 import sentry_sdk
@@ -29,7 +29,20 @@ def run(gguf, out):
             print(json.dumps(asdict(row)), flush=True)
             # Drain SDK buffers after each completed trace, outside measured execution.
             sentry_sdk.flush(timeout=15)
-    sentry_sdk.flush(timeout=15); sentry_sdk.get_client().close()
+    # SDK 3.1.0 batches completed spans asynchronously: the failed run omitted
+    # exactly the final trace when the client closed. End the isolation scope,
+    # then allow bounded background delivery before verifying all spans. No
+    # agent reruns, fabricated spans, dropped rows or cloud transport.
+    sentry_sdk.new_trace()
+    deadline = time.monotonic() + 20
+    last_id = rows[-1].trace_id
+    while time.monotonic() < deadline:
+        sentry_sdk.flush(timeout=5)
+        if envelope.exists() and last_id in envelope.read_text(encoding="utf-8"):
+            break
+        time.sleep(0.5)
+    sentry_sdk.flush(timeout=15)
+    sentry_sdk.get_client().close()
     report = {"classification": "actual local model", "transmission": "local SDK capture only",
               "suite": "frozen newly authored synthetic tickets; not independently sampled",
               "case_count": len(HOLDOUT), "model": model.name, "frozen_sha256": frozen,
