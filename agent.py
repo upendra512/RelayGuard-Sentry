@@ -9,6 +9,7 @@ from sentry_sdk.transport import Transport
 
 POLICIES = {"ACCESS": "identity_review", "BILLING": "billing_review", "DELIVERY": "delivery_review"}
 from evaluation_cases import PILOT as CASES, ALL, EXTENDED, cohort
+from guard_v2 import verify_route_v2
 class LocalCapture(Transport):
     """Real SDK envelopes, saved locally; never forwarded to Sentry."""
     path: Path
@@ -137,7 +138,7 @@ class Result:
     cohort: str = "other"
 
 def run_case(case, mode, model):
-    if mode not in {"baseline","fixed","hardened"}: raise ValueError("Unknown agent variant")
+    if mode not in {"baseline","fixed","hardened","hardened_v2"}: raise ValueError("Unknown agent variant")
     if not isinstance(case,(tuple,list)) or len(case)!=4: raise ValueError("Case must have four fields")
     case_id, message, expected, fault = case
     if not all(isinstance(value,str) for value in case): raise ValueError("Case fields must be strings")
@@ -182,10 +183,11 @@ def run_case(case, mode, model):
                             mark_error(s, "InvalidRoute"); error="InvalidRoute"; break
                 except Exception as exc:
                     error=type(exc).__name__; mark_error(root, error); break
-            if mode=="hardened" and attempt==0:
+            if mode in {"hardened","hardened_v2"} and attempt==0:
                 tt += 1; guard_calls+=1
                 with span("execute_tool","execute_tool verify_topic",**{"gen_ai.tool.name":"verify_topic"}) as guard:
-                    verified,guard_reason=verify_route(message)
+                    verified,guard_reason=(verify_route_v2 if mode=="hardened_v2" else verify_route)(message)
+                    guard.set_attribute("relayguard.guard_version", "v2" if mode=="hardened_v2" else "v1")
                     guard.set_attribute("relayguard.guard_reason",guard_reason)
                     guard.set_attribute("relayguard.proposed_topic",label)
                     guard.set_attribute("relayguard.verified_topic",verified or "human_review")
@@ -239,7 +241,7 @@ def summarize(rows):
         "input_tokens":None if any(x.input_tokens is None for x in r) else sum(x.input_tokens for x in r),
         "output_tokens":None if any(x.output_tokens is None for x in r) else sum(x.output_tokens for x in r),
         "median_latency_ms":round(statistics.median(x.duration_ms for x in r),2)
-    } for mode in ["baseline","fixed","hardened"] if (r:=[x for x in rows if x.version==mode])}
+    } for mode in ["baseline","fixed","hardened","hardened_v2"] if (r:=[x for x in rows if x.version==mode])}
 
 def main():
     p=argparse.ArgumentParser()
