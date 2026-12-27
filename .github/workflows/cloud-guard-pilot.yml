@@ -1,0 +1,42 @@
+name: One approved free-tier cloud guard demonstration
+on:
+  push:
+    branches: [cloud-guard-pilot]
+    paths: [cloud_guard_pilot.py]
+permissions:
+  contents: read
+concurrency:
+  group: relayguard-one-cloud-guard-demo
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.repository == 'upendra512/RelayGuard-Sentry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU inference dependencies
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: '2'
+          CMAKE_ARGS: '-DGGML_NATIVE=OFF -DGGML_OPENMP=ON'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install 'llama-cpp-python==0.3.38'
+      - name: Fetch and verify exact open-weight model
+        run: |
+          curl --fail --location --retry 2 --max-time 300 -o model.gguf 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf'
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model.gguf' | sha256sum --check
+      - name: Run only six selected fictional tickets with both guards
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_AGENT_HINTS: '0'
+        run: python cloud_guard_pilot.py --gguf model.gguf --out evidence/cloud-guard-demo
+      - name: Publish sanitized report; no raw SDK data or keys
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-guard-demo-sanitized
+          path: evidence/cloud-guard-demo/report.json
+          retention-days: 7
