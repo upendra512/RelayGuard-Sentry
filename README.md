@@ -17,6 +17,14 @@ The key finding: eliminating redundant retries improved resource use but exposed
 
 The offline audit reconciles all 138 exported trace rows, including distinct trace IDs, comparable case contracts, token totals, model/tool counts, and correctness flags. It checks internal consistency, not a new cloud execution or independent production-level accuracy. The full 40-case experiment was captured locally; only the separate six-case pilot was sent to Sentry.
 
+## December 27 follow-up — browse the recorded evidence and stress the guard
+
+- [Recorded trace explorer](https://upendra512.github.io/RelayGuard-Sentry/evidence-explorer.html) ([self-contained HTML source](evidence-explorer.html)): compare the original cloud and local evidence separately, filter case outcomes, inspect individual trace IDs, and reconcile measured token usage. The viewer uses recorded evidence, not a new Sentry session.
+- [New guard stress evaluation](STRESS_EVALUATION.md): on 32 additional authored fictional tickets, the original hardened guard returned 17 correct outcomes and the expanded guard returned 32. Wrong non-review routes fell from 8 to 0. Both consumed 2,601 model tokens; the expanded guard performed one additional tool lookup. This is a designed synthetic challenge set, not a blind accuracy benchmark.
+- [Sanitized stress evidence](stress-evidence.json) · [Actual free CPU runner](https://github.com/upendra512/RelayGuard-Sentry/actions/runs/52138963786). 64 new unique **local** Sentry SDK traces, separate from the original 138 recorded traces; no additional cloud ingestion. Run `python audit_stress_evidence.py` to reconcile the new report without a model, account or key.
+
+The original submitted demo and authentic cloud pilot below remain intact.
+
 ## Verified Sentry cloud pilot — December 21 run, December 27 audit
 
 | Metric | Controlled legacy | Contract-only | Hardened |
