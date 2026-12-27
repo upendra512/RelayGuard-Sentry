@@ -1,6 +1,21 @@
 # RelayGuard — Debug Your Agent with Sentry
 
-A new standalone submission candidate for the DEV Sentry Agent Tracing Challenge, not NightGuard. The agent routes **fictional** support requests to review queues; it never contacts customers, executes financial transactions, or accesses real customer data. It exposes a controlled migration bug (a legacy success status differs from the current wire contract), fixes redundant retries, and then hardens weak local-model routing against deterministic evidence.
+A standalone solo entry for the DEV Sentry Agent Tracing Challenge, published December 27, 2026 (not NightGuard). The agent routes **fictional** support requests to review queues; it never contacts customers, executes financial transactions, or accesses real customer data. It exposes a controlled migration bug (a legacy success status differs from the current wire contract), fixes redundant retries, and then hardens weak local-model routing against deterministic evidence.
+
+## Judge review — start here
+
+[Published challenge entry](https://dev.to/upendrasingh/relayguard-why-fixing-a-retry-storm-was-not-enough-m57) · [Interactive recorded evidence](https://upendra512.github.io/RelayGuard-Sentry/local-evidence.html) · [Actual CPU pilot run](https://github.com/upendra512/RelayGuard-Sentry/actions/runs/50880875087)
+
+The key finding: eliminating redundant retries improved resource use but exposed incorrect routing. A separate verification span identified the disagreement without hiding it behind a successful tool result.
+
+| Review step | Evidence | What to check |
+|---|---|---|
+| 1. Cloud overview | [Actual Sentry dashboard](proof/sentry-overview.jpg) | 18 agent runs, 44 tool calls; six cases across three versions |
+| 2. Failure and fix | [A01 legacy](proof/sentry-baseline.jpg) → [A01 corrected](proof/sentry-fixed.jpg) | 3 model calls and 243 tokens → 1 model call and 81 tokens; status-contract failures disappear |
+| 3. Second failure | [B01 verification span](proof/sentry-hardened.jpg) | Proposed ACCESS, verified BILLING; the guard is visible as its own operation |
+| 4. Reproduce the numbers | [Cloud pilot data](pilot-evidence.json), [local capture data](evidence-summary.json) | Run `python audit_published_evidence.py` using Python's standard library; no keys or model download |
+
+The offline audit reconciles all 138 exported trace rows, including distinct trace IDs, comparable case contracts, token totals, model/tool counts, and correctness flags. It checks internal consistency, not a new cloud execution or independent production-level accuracy. The full 40-case experiment was captured locally; only the separate six-case pilot was sent to Sentry.
 
 ## Verified Sentry cloud pilot — December 21 run, December 27 audit
 
@@ -66,7 +81,7 @@ For the exact model file used in the initial actual run (a reproducible alternat
 - `python agent.py --backend gguf --gguf PATH_TO_MODEL --model Qwen2.5-0.5B-Instruct-Q4_K_M --suite all --out evidence/replay`
 - The model file is not bundled. No API account is needed for local inference.
 
-## Optional replay and final submission checkpoint — genuine Sentry dashboard evidence
+## Optional independent replay — genuine Sentry dashboard evidence
 
 1. For a new independent reproduction, create a free Sentry Developer account/project (Python) at https://sentry.io/. Stay on the free plan and decline paid upgrades.
 2. Set your project's DSN locally, never publish keys or account-specific data:
@@ -78,7 +93,7 @@ For the exact model file used in the initial actual run (a reproducible alternat
    On the public repository, an optional manual-only **Sentry live pilot** workflow runs the same six cases on a standard CPU runner. Only configure `SENTRY_DSN` as an encrypted repository Actions secret in a project you control, review the workflow and quota, and dispatch once. The runner summary supplies trace IDs and measured results; it does not establish cloud receipt.
 3. In Sentry Explore > Agents, filter environment `contest-synthetic` and agent RelayGuard. Open trace IDs printed in the report. Verify model + tool spans and token counts. Capture a baseline contract-mismatch trace, its fixed counterpart, and a hardened trace showing `verify_topic` and disagreement attributes. Use the conversation view if available.
 4. Use the measured pilot results above, attach the reviewed genuine screenshots and use the [draft DEV post](DEV_DRAFT.md). A local demo can be replayed without cloud access. Free plan allows Agent Tracing for one user; cap run volume and do not activate paid billing.
-5. Follow [submission handoff](SUBMISSION_CHECKLIST.md), submit **one** entry with #sentrychallenge by 28 Dec 2026 13:29 IST. Include a video or working demo, real Sentry screenshots, and the write-up. Obtain user approval before publishing.
+5. The challenge entry was already published on December 27. See [submission handoff](SUBMISSION_CHECKLIST.md) for the final verification links; there is no need to create another entry.
 
 ## Safety and reproducibility
 The challenge's core is debugging, not pretending a historical failure. The baseline intentionally reproduces a known class of wire-contract mismatch as a controlled experiment. A second problem (model misrouting) was observed with real inference and addressed on this suite by an explicit lexical guard. A human reviews every destination; ambiguous text fails closed. No real data is present. The raw locally captured envelopes include SDK runtime metadata; do not upload them to a public repository without reviewing them. `evidence/` is gitignored; share sanitized reports and genuine dashboard captures instead. Verify local results with `python verify_evidence.py evidence/v2-expanded` when raw envelopes are available locally; for new runs supply their output directory.
