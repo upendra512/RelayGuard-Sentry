@@ -1,7 +1,5 @@
 # RelayGuard: why fixing a retry storm was not enough
 
-> Review draft; attach the authentic Sentry screenshots after sharing approval, The working public demo is linked below.
-
 ## What I Built
 
 RelayGuard is a local-model agent for routing fictional support tickets to human review queues. It never contacts customers or executes financial actions. The experiment isolates two different agent failures: retrying a valid tool result and silently accepting the wrong model-selected route.
@@ -16,15 +14,15 @@ Manual Sentry Python SDK 3.1.0 spans model the invocation (`gen_ai.invoke_agent`
 
 On A01, Sentry's Agent Activity timeline showed three consecutive model calls and three failed policy lookups: a stale caller expected `success`, but a valid lookup returned `ok`. The tool spans were labeled **StatusContractMismatch**. The repeated calls consumed 243 tokens.
 
-[ATTACH authentic baseline screenshot showing 3 calls, 3 failures, 243 tokens.]
+![Baseline: Sentry Agent Activity timeline with three model calls, three StatusContractMismatch errors and 243 tokens](https://raw.githubusercontent.com/upendra512/RelayGuard-Sentry/main/proof/sentry-baseline.jpg)
 
 The contract-only fix accepted the actual successful status. The same A01 request showed one model call, one tool call, zero errors and 81 tokens.
 
-[ATTACH authentic corrected screenshot showing one clean lookup.]
+![Contract correction: one model call, zero errors and 81 tokens](https://raw.githubusercontent.com/upendra512/RelayGuard-Sentry/main/proof/sentry-fixed.jpg)
 
 But on B01 the contract-only agent trusted the wrong category. A valid tool response does not prove that a model has chosen the right tool input. The hardened trace shows one model call, `verify_topic`, then `lookup_policy`; the guard attributes explicitly record proposed ACCESS, verified BILLING, disagreement true.
 
-[ATTACH authentic hardened screenshot showing disagreement attributes.]
+![Route verification: the model proposed ACCESS; the guard independently verified BILLING](https://raw.githubusercontent.com/upendra512/RelayGuard-Sentry/main/proof/sentry-hardened.jpg)
 
 ## Performance: real measured pilot
 
@@ -40,7 +38,7 @@ But on B01 the contract-only agent trusted the wrong category. A valid tool resp
 
 The 18-trace cloud pilot was executed on a CPU runner on December 21, then verified in the Sentry Agents dashboard on December 27. The Sentry table showed 18 agent runs and 44 tool calls; token and trace IDs matched the public runner logs. Model calls and tokens fell 66.7% against the deliberately broken legacy version. The hardened version adds six cheap guard calls compared with the contract-only version, and the correctness result refers only to the six designed cases. Median durations are observed, not a controlled latency claim. Sentry estimated cost was unavailable; local CPU model inference made no paid model API calls (hardware/power excluded).
 
-[ATTACH real dashboard overview screenshot.]
+![Sentry Agents dashboard showing 18 runs and 44 tool calls](https://raw.githubusercontent.com/upendra512/RelayGuard-Sentry/main/proof/sentry-overview.jpg)
 
 A separate 40-case designed local experiment produced 120 locally captured traces and 571 spans: 23/40 legacy, 15/40 contract-only, and 40/40 hardened. Because the lexical guard and examples were developed together, these figures are not evidence of production accuracy. The current code also passes 14 regression tests, including held-out textual checks and report validation.
 

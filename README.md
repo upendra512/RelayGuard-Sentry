@@ -16,7 +16,7 @@ A new standalone submission candidate for the DEV Sentry Agent Tracing Challenge
 
 [Public CPU pilot workflow and trace log](https://github.com/upendra512/RelayGuard-Sentry/actions/runs/50880875087); [sanitized per-case export](pilot-evidence.json). All 18 trace IDs, LLM counts, tool counts and token totals matched the actual Sentry Agents trace table. Sentry showed 18 runs and 44 tool calls. Examples: A01 legacy `935067d9db194a348401087b75a666a5` showed 3 LLM calls, 3 failed `lookup_policy` spans labeled StatusContractMismatch, and 243 tokens; contract-only `43b0d6312ee74e5bbec5188d981dcc41` showed 1 LLM call, 0 errors, 81 tokens. B01 hardened `4884def84a9f4b1aa238541b8eaaa640` showed one LLM call, 80 tokens and both verify_topic and lookup_policy. The guard attributes recorded proposed ACCESS, verified BILLING, disagreement true. The Sentry estimated-cost chart showed no data, not zero reported cost; local CPU inference did not incur an external model API fee. Durations are observations from one runner, not causal speedup measurements. This small designed pilot is separate from the 40-case local comparison below; it is not an independent accuracy benchmark.
 
-The actual Sentry screenshots have been captured for final review; publishing the screenshots requires explicit approval. No further cloud run is needed. The trace IDs already appear in the public workflow log.
+The four authentic Sentry screenshots are included here with the entrant's approval: [overview](proof/sentry-overview.jpg), [legacy mismatch](proof/sentry-baseline.jpg), [corrected contract](proof/sentry-fixed.jpg), [route disagreement](proof/sentry-hardened.jpg). No further cloud run is needed. The trace IDs already appear in the public workflow log.
 
 ## What is actually verified
 
