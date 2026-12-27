@@ -40,6 +40,8 @@ def render(files, out):
 <article><h2>What changed</h2><p>1. Legacy status contract misinterprets successful lookup results. 2. Corrected adapter eliminates duplicate inference. 3. Independent routing anchors detect disagreement and send ambiguous requests to human review.</p>
 <table><thead><tr><th>Metric</th>{''.join(f'<th>{mode_names[m]}</th>' for m in modes)}</tr></thead><tbody>{''.join(table_row(label,key) for label,key in [('Correct outcomes','correct'),('Model calls','model_calls'),('Tool calls','tool_calls'),('Policy calls','policy_calls'),('Guard calls','guard_calls'),('Unsafe routes','unsafe_routes'),('Wrong non-review routes','wrong_nonreview_routes'),('Review outcomes','review_count'),('Input tokens','input_tokens'),('Output tokens','output_tokens'),('Contract mismatches','contract_mismatches'),('Route disagreements corrected','route_overrides'),('Median latency, ms','median_latency_ms')])}</tbody></table><p class='note'>The legacy fault is deliberately introduced to reproduce a common integration failure. The contract-only fix exposes model misrouting; the independent guard checks supported topics and routes uncertainty to humans. Latencies are affected by model warm-up and cache state, so no causal speedup claim is made. Local SDK envelopes are evidence of instrumentation, not receipt by Sentry servers.</p></article>
 <article><h2>Trace index</h2><table><thead><tr><th>Case</th><th>Variant</th><th>Tool condition</th><th>Outcome</th><th>Score</th><th>Model calls</th><th>Tokens</th><th>Actual trace ID</th></tr></thead><tbody>{rows}</tbody></table></article></main></html>"""
-    Path(out).write_text(html,encoding="utf-8")
+    output=Path(out)
+    output.parent.mkdir(parents=True,exist_ok=True)
+    output.write_text(html,encoding="utf-8")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("files",nargs="+");p.add_argument("--out",default="report.html");a=p.parse_args();render(a.files,a.out)

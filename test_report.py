@@ -7,6 +7,14 @@ from report import render
 
 
 class ReportTests(unittest.TestCase):
+    def test_report_creates_output_parent_directories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            source=root/"report.json"
+            source.write_text(json.dumps({"classification":"fixture-only","summary":{"fixed":{}},"cases":[]}),encoding="utf-8")
+            output=root/"nested"/"evidence"/"report.html"
+            render([source],output)
+            self.assertTrue(output.is_file())
     def test_report_requires_a_recognized_variant(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
