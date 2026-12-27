@@ -1,0 +1,20 @@
+name: Recorded evidence explorer regression
+on:
+  push:
+    branches: [contest-explorer]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build_evidence_explorer.py
+      - run: git diff --exit-code -- evidence-explorer.html
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/explorer_smoke.py

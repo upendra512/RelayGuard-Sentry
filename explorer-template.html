@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none';object-src 'none'">
+<title>RelayGuard • Trace Evidence Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#121c2e;--line:#314158;--text:#eff5ff;--muted:#adc0d6;--a:#65dfc3;--red:#ff9a94;--blue:#87b9ff;--amber:#f0bb74}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 0 0,#19304a,transparent 46%),var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}a{color:var(--a)}button,select,input{font:inherit;color:var(--text)}button,select,input{border:1px solid var(--line);background:#0b1627;border-radius:7px;padding:10px}button{cursor:pointer}button:hover{border-color:var(--a)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:3px}button[aria-pressed=true]{border-color:var(--a);background:#183e40;color:#a7ffe9}main{max-width:1360px;margin:auto;padding:22px 28px 40px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.emblem{width:38px;height:38px;border:2px solid #65dfc3;border-radius:9px;display:grid;place-items:center;font:900 20px system-ui;color:var(--a)}.brand strong{font-size:19px;letter-spacing:.3px}.brand span,.small{font-size:12px;color:var(--muted)}.headerlinks{display:flex;gap:17px;flex-wrap:wrap;font-size:13px}h1{font-size:clamp(28px,4vw,52px);line-height:1.04;letter-spacing:-1.7px;margin:20px 0 9px}.intro{max-width:900px;margin:0 0 18px;color:var(--muted)}.source-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.segment{display:flex;gap:7px;flex-wrap:wrap}.source{padding:10px 14px}.scope{font-size:13px;color:var(--a);font-weight:650}h2{font-size:19px;margin:0 0 12px}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#17253a,#111b2d);border-radius:12px;padding:16px;min-width:0}.metric-label{color:var(--muted);font-size:12px}.metric{font-size:34px;font-weight:750;letter-spacing:-.8px;line-height:1.1;margin:6px 0}.metric small{font-size:15px;letter-spacing:0;color:var(--muted)}.metric-note{font-size:12px;color:var(--muted)}.comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.step{border-top:4px solid var(--amber)}.step:nth-child(2){border-top-color:var(--blue)}.step:nth-child(3){border-top-color:var(--a)}.step h3{font-size:17px;margin:0 0 6px}.step p{font-size:12px;color:var(--muted);margin:4px 0 13px;min-height:38px}.metricrow{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13px;margin:7px 0 3px}.bar{height:5px;background:#28374a;border-radius:4px;overflow:hidden;margin:4px 0 10px}.bar i{height:100%;display:block;border-radius:4px;background:var(--blue)}.step:first-child .bar i{background:var(--amber)}.step:last-child .bar i{background:var(--a)}.layout{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);gap:12px;align-items:start}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.filters label{font-size:12px;color:var(--muted)}.filters select{display:block;width:100%;margin-top:3px}.search{width:100%;margin-bottom:11px}.cases{max-height:410px;overflow:auto;display:grid;gap:5px}.case{display:grid;grid-template-columns:1fr auto;text-align:left;gap:8px;width:100%;padding:10px 11px}.case span:last-child{font-size:11px;color:var(--muted)}.case[aria-current=true]{border-color:var(--a);background:#18333d}.case[aria-current=true] span:last-child{color:#a9fbe8}.case-id{font-weight:700}.detailhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.detailhead p{margin:3px 0 12px;color:var(--muted);font-size:13px}.tag{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px}.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.variant{background:#0e1828;border:1px solid #384960;border-radius:9px;padding:12px;min-width:0}.variant h3{margin:0 0 7px;font-size:15px}.pass{color:var(--a)}.miss{color:var(--red)}.outcome{font-size:13px;overflow-wrap:anywhere;font-weight:650}.kv{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;border-top:1px solid #243348;padding:7px 0}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:650}.trace-id{width:100%;font:11px ui-monospace,monospace;border:none;background:#19263b;padding:8px;overflow-wrap:anywhere;word-break:break-all;color:#c9defa;user-select:all;display:block;margin-top:10px}.trace-note{font-size:11px;color:var(--muted);margin-top:6px}.proofs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.proofs a{font-size:12px;background:#132b36;padding:8px;border:1px solid #3f747a;border-radius:6px;text-decoration:none}.notice{margin-top:18px;border-left:3px solid var(--amber);background:#292315;padding:12px 15px;color:#f6ddba;font-size:13px;border-radius:4px}footer{margin-top:20px;color:var(--muted);font-size:12px}.empty{color:var(--muted);padding:14px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:900px){main{padding:16px}.layout{grid-template-columns:1fr}.cases{max-height:250px}.details{grid-template-columns:repeat(3,minmax(0,1fr))}.comparison{grid-template-columns:1fr}.step p{min-height:0}}@media(max-width:550px){header{align-items:flex-start;flex-direction:column}.kpis,.details{grid-template-columns:1fr}.metric{font-size:27px}.panel{padding:13px}.source-row{align-items:flex-start}.source{font-size:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><main>
+<header><div class="brand"><div class="emblem" aria-hidden="true">R</div><div><strong>RelayGuard</strong><div class="small">Recorded trace evidence explorer</div></div></div><nav class="headerlinks" aria-label="Evidence links"><a href="https://dev.to/upendrasingh/relayguard-why-fixing-a-retry-storm-was-not-enough-m57">DEV submission</a><a href="https://github.com/upendra512/RelayGuard-Sentry">Source code</a></nav></header>
+<h1>Fix the retry. Verify the decision.</h1><p class="intro">Explore the exact sanitized rows behind the reported outcomes. Compare three agent versions on the same fictional support requests, then inspect any trace ID and source. This viewer is not live inference or the Sentry interface.</p>
+<div class="source-row"><div class="segment" aria-label="Evidence source"><button class="source" id="cloud" aria-pressed="true">Sentry cloud pilot · 6 cases</button><button class="source" id="local" aria-pressed="false">Local SDK capture · 40 cases</button></div><span class="scope" id="scope" role="status"></span></div>
+<section class="kpis" aria-label="Comparison highlights"><div class="panel"><span class="metric-label">Model tokens, legacy → verified</span><div id="token-kpi" class="metric"></div><div class="metric-note">Measured input + output tokens</div></div><div class="panel"><span class="metric-label">Verified designed outcomes</span><div id="correct-kpi" class="metric"></div><div class="metric-note">Fictional cases, not production accuracy</div></div><div class="panel"><span class="metric-label">Wrong non-review routes, contract fix → verified</span><div id="wrong-kpi" class="metric"></div><div class="metric-note">Not every abstention is a correct decision</div></div></section>
+<section id="comparison" class="comparison" aria-label="Three-version comparison"></section>
+<div class="layout"><section class="panel"><h2>Case navigator</h2><label for="case-search" class="visually-hidden">Search case ID</label><input class="search" id="case-search" placeholder="Search case ID" type="search"><div class="filters"><label>Tool condition<select id="fault"><option value="">All conditions</option></select></label><label>Outcome filter<select id="outcome"><option value="">All cases</option><option value="legacy-miss">Legacy missed</option><option value="fixed-miss">Contract fix missed</option><option value="guard-override">Guard disagreement</option><option value="verified-miss">Verified missed</option></select></label></div><p id="case-count" class="small" role="status"></p><div id="cases" class="cases"></div></section>
+<section class="panel" id="inspector" aria-label="Selected case detail"><div id="detail"></div><div class="proofs" id="proofs"><a href="https://github.com/upendra512/RelayGuard-Sentry/actions/runs/50880875087">Actual pilot workflow</a><a href="https://github.com/upendra512/RelayGuard-Sentry/blob/main/proof/sentry-overview.jpg">Sentry overview</a><a href="https://github.com/upendra512/RelayGuard-Sentry/blob/main/proof/sentry-baseline.jpg">Legacy mismatch</a><a href="https://github.com/upendra512/RelayGuard-Sentry/blob/main/proof/sentry-fixed.jpg">Corrected lookup</a><a href="https://github.com/upendra512/RelayGuard-Sentry/blob/main/proof/sentry-hardened.jpg">Guard disagreement</a></div></section></div>
+<aside class="notice">Scope: the cloud pilot is a separate six-case experiment; the 40-case experiment was captured locally. Do not combine their accuracy or latency into one benchmark. The legacy fault was intentionally introduced. All cases are designed fictional tickets; no customer contact or actual financial action occurred. No timing causality or production-readiness claim.</aside>
+<footer>Proof is the original trace receipt, not this rendering. Viewer uses already-reviewed JSON only, has no network access, and contains no credentials.</footer></main>
+<script id="reviewed-data" type="application/json">__REVIEWED_DATA__</script>
+<script>
+'use strict';
+const sources=JSON.parse(document.getElementById('reviewed-data').textContent);
+const order=['baseline','fixed','hardened'];const names={baseline:'Legacy contract',fixed:'Contract-only fix',hardened:'Verified route'};
+const descriptions={baseline:'Controlled stale wire-contract mismatch; redundant inference retries.',fixed:'Corrected tool contract; model disagreements become visible.',hardened:'Independent text evidence check and bounded policy verification.'};
+const $=id=>document.getElementById(id);
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+let active='cloud',selected='A01';
+const tokens=r=>r.input_tokens+r.output_tokens;
+const wrong=r=>r.result!=='human_review'&&r.result!==r.expected;
+const group=()=>Object.groupBy?Object.groupBy(sources[active],r=>r.case):sources[active].reduce((d,r)=>((d[r.case]??=[]).push(r),d),{});
+function summary(rows){
+ return {count:rows.length,correct:rows.filter(r=>r.correct).length,tokens:rows.reduce((s,r)=>s+tokens(r),0),calls:rows.reduce((s,r)=>s+r.model_calls,0),tools:rows.reduce((s,r)=>s+r.tool_calls,0),wrong:rows.filter(wrong).length,mismatch:rows.reduce((s,r)=>s+r.contract_mismatches,0),overrides:rows.reduce((s,r)=>s+r.route_overrides,0)};
+}
+function updateSummary(){
+ const sums=order.map(v=>summary(sources[active].filter(r=>r.version===v)));
+ $('scope').textContent=active==='cloud'?'Verified cloud receipt · 18 trace rows':'Local SDK capture only · 120 trace rows';
+ $('token-kpi').textContent=sums[0].tokens.toLocaleString()+' → '+sums[2].tokens.toLocaleString();
+ $('correct-kpi').textContent=sums[2].correct+' / '+sums[2].count;
+ $('wrong-kpi').textContent=sums[1].wrong+' → '+sums[2].wrong;
+ const host=$('comparison');host.replaceChildren();
+ for(const [i,s] of sums.entries()){
+  const v=order[i],box=node('article',undefined,'panel step');box.append(node('h3',names[v]),node('p',descriptions[v]));
+  for(const [label,value,max] of [['Correct outcomes',s.correct,s.count],['Model tokens',s.tokens,Math.max(...sums.map(x=>x.tokens))],['Model calls',s.calls,Math.max(...sums.map(x=>x.calls))],['Tool calls',s.tools,Math.max(...sums.map(x=>x.tools))],['Contract mismatches',s.mismatch,Math.max(1,...sums.map(x=>x.mismatch))],['Guard overrides',s.overrides,Math.max(1,...sums.map(x=>x.overrides))]]){
+   const row=node('div',undefined,'metricrow');row.append(node('span',label),node('strong',value));const bar=node('div',undefined,'bar');bar.setAttribute('aria-hidden','true');const fill=node('i');fill.style.width=(max?100*value/max:0)+'%';bar.append(fill);box.append(row,bar);
+  }host.append(box);
+ }
+}
+function matches(rows){
+ const f=$('fault').value,o=$('outcome').value,s=$('case-search').value.trim().toLowerCase();
+ if(f&&rows[0].fault!==f)return false;
+ if(s&&!rows[0].case.toLowerCase().includes(s)&&!rows[0].cohort.toLowerCase().includes(s))return false;
+ if(o==='legacy-miss'&&rows.find(r=>r.version==='baseline').correct)return false;
+ if(o==='fixed-miss'&&rows.find(r=>r.version==='fixed').correct)return false;
+ if(o==='guard-override'&&!rows.find(r=>r.version==='hardened').route_overrides)return false;
+ if(o==='verified-miss'&&rows.find(r=>r.version==='hardened').correct)return false;
+ return true;
+}
+function updateCases(){
+ const groups=group(),keys=Object.keys(groups).sort().filter(k=>matches(groups[k]));if(!keys.includes(selected))selected=keys[0]??null;
+ const list=$('cases');list.replaceChildren();$('case-count').textContent=keys.length+' of '+Object.keys(groups).length+' cases';
+ for(const key of keys){
+  const rows=groups[key],b=node('button',undefined,'case');b.type='button';b.setAttribute('aria-current',String(key===selected));b.append(node('span',key+' · '+rows[0].cohort,'case-id'),node('span',order.map(v=>rows.find(r=>r.version===v).correct?'✓':'×').join('  ')));
+  b.onclick=()=>{selected=key;for(const btn of list.querySelectorAll('button'))btn.setAttribute('aria-current',String(btn===b));updateDetail(groups[key]);};
+  list.append(b);
+ }updateDetail(selected?groups[selected]:null);
+}
+function updateDetail(rows){
+ const detail=$('detail');detail.replaceChildren();if(!rows){detail.append(node('h2','No matching case'),node('p','Change a filter to inspect another case.','empty'));return;}
+ const first=rows[0],head=node('div',undefined,'detailhead'),text=node('div');
+ text.append(node('h2',first.case+' · '+first.cohort),node('p','Expected review queue: '+first.expected));
+ head.append(text,node('span','Tool: '+first.fault,'tag'));detail.append(head);
+ const cards=node('div',undefined,'details');for(const v of order){
+  const r=rows.find(row=>row.version===v),card=node('article',undefined,'variant');card.append(node('h3',names[v]),node('div',r.correct?'✓ Correct':'× Miss',r.correct?'pass':'miss'),node('p',r.result,'outcome'));
+  const dl=node('dl');
+  for(const [label,value] of [['Model calls',r.model_calls],['Input tokens',r.input_tokens],['Output tokens',r.output_tokens],['Tool calls',r.tool_calls],['Policy calls',r.policy_calls],['Guard calls',r.guard_calls],['Mismatches',r.contract_mismatches],['Overrides',r.route_overrides],['Measured ms',r.duration_ms]]){
+   const kv=node('div',undefined,'kv');kv.append(node('dt',label),node('dd',value));dl.append(kv);
+  }card.append(dl);if(r.guard_reason)card.append(node('p','Guard: '+r.guard_reason,'small'));if(r.error)card.append(node('p','Error: '+r.error,'small'));card.append(node('code',r.trace_id,'trace-id'),node('div',active==='cloud'?'Actual Sentry trace ID':'Local SDK trace ID','trace-note'));cards.append(card);
+ }detail.append(cards);
+}
+function choose(source){
+ active=source;selected='A01';$('cloud').setAttribute('aria-pressed',String(source==='cloud'));$('local').setAttribute('aria-pressed',String(source==='local'));$('case-search').value='';$('outcome').value='';
+ const fault=$('fault');fault.replaceChildren(node('option','All conditions'));fault.firstChild.value='';for(const f of [...new Set(sources[active].map(r=>r.fault))].sort()){const opt=node('option',f);opt.value=f;fault.append(opt)}
+ $('proofs').hidden=source!=='cloud';updateSummary();updateCases();
+}
+$('cloud').onclick=()=>choose('cloud');$('local').onclick=()=>choose('local');$('fault').onchange=updateCases;$('outcome').onchange=updateCases;$('case-search').oninput=updateCases;
+choose('cloud');
+</script></body></html>
