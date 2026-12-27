@@ -59,9 +59,26 @@ with sync_playwright() as p:
     page.locator("#case-search").fill("S13")
     assert "not about my refund" in page.locator("#detail blockquote").inner_text()
     assert page.locator("#detail .trace-id").count()==2
+    page.locator("#followup").click()
+    assert page.locator("#scope").inner_text()=="Verified follow-up cloud receipt · 12 trace rows"
+    assert page.locator("#cases button").count()==6
+    assert page.locator("#correct-kpi").inner_text()=="6 / 6"
+    assert page.locator("#token-kpi").inner_text()=="493 → 493"
+    assert page.locator("#wrong-kpi").inner_text()=="2 → 0"
+    assert page.locator("#followup-proof").is_visible()
+    page.locator("#outcome").select_option("improved")
+    assert page.locator("#cases button").count()==5
+    page.locator("#outcome").select_option("")
+    page.locator("#case-search").fill("S13")
+    assert "billing_review" in page.locator(".case-shift").inner_text()
+    assert "human_review" in page.locator(".case-shift").inner_text()
+    assert "f831a94333774501af2a59cd4aa23c6a" in page.locator("#detail").inner_text()
+    assert "d475fbcb2b944471bb65215dfec664a0" in page.locator("#detail").inner_text()
+    assert page.locator(".token-delta").count()==2
+    if os.getenv("RELAYGUARD_SCREENSHOT"):page.screenshot(path=os.environ["RELAYGUARD_SCREENSHOT"],full_page=True)
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not requests, requests
     assert not errors, errors
-    print("Evidence explorer: all three actual datasets, case search and filters, trace links, empty state, no external requests, mobile layout PASS")
+    print("Evidence explorer: all four separate actual datasets, case search and filters, trace links, empty state, no external requests, mobile layout PASS")
     browser.close()

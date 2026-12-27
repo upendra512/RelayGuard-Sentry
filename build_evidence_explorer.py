@@ -6,14 +6,16 @@ from pathlib import Path
 import json
 from audit_published_evidence import audit
 from audit_stress_evidence import audit as audit_stress
+from audit_cloud_guard_demo import audit as audit_followup
 from evaluation_cases import ALL
 from stress_cases import STRESS
 
 ROOT=Path(__file__).resolve().parent
 def build(out=ROOT/"evidence-explorer.html"):
     sources={}
-    for key,filename,count,fixtures in (("cloud","pilot-evidence.json",6,ALL),("local","evidence-summary.json",40,ALL),("stress","stress-evidence.json",32,STRESS)):
+    for key,filename,count,fixtures in (("cloud","pilot-evidence.json",6,ALL),("local","evidence-summary.json",40,ALL),("stress","stress-evidence.json",32,STRESS),("followup","cloud-guard-evidence.json",6,STRESS)):
         if key=="stress": audit_stress(ROOT/filename)
+        elif key=="followup": audit_followup(ROOT/filename)
         else: audit(ROOT/filename,count,key=="cloud")
         data=json.loads((ROOT/filename).read_text())
         tickets={c[0]:c[1] for c in fixtures}
