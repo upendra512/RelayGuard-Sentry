@@ -27,6 +27,8 @@ def run(gguf, out):
         for variant in (variants if i % 2 == 0 else variants[::-1]):
             row = run_case(case, variant, model); rows.append(row)
             print(json.dumps(asdict(row)), flush=True)
+            # Drain SDK buffers after each completed trace, outside measured execution.
+            sentry_sdk.flush(timeout=15)
     sentry_sdk.flush(timeout=15); sentry_sdk.get_client().close()
     report = {"classification": "actual local model", "transmission": "local SDK capture only",
               "suite": "frozen newly authored synthetic tickets; not independently sampled",

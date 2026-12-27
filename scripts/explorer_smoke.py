@@ -1,6 +1,6 @@
 """Browser-check the offline evidence explorer; no keys/network/model downloads."""
 from pathlib import Path
-import os
+import os, json
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
@@ -76,6 +76,34 @@ with sync_playwright() as p:
     assert "f831a94333774501af2a59cd4aa23c6a" in page.locator("#detail").inner_text()
     assert "d475fbcb2b944471bb65215dfec664a0" in page.locator("#detail").inner_text()
     assert page.locator(".token-delta").count()==2
+    assert page.locator(".trace-lane").count()==2
+    assert page.locator(".trace-images img").count()==2
+    assert page.locator(".trace-images img").evaluate_all("(imgs)=>imgs.every(i=>i.complete && i.naturalWidth > 0)")
+    assert page.locator(".risk-grid").count()==2
+    with page.expect_download() as download:
+        page.locator("#export-case").click()
+    exported=json.loads(Path(download.value.path()).read_text())
+    assert exported["selection"]=="S13" and len(exported["rows"])==2
+    assert "dashboard-matched" in exported["provenance"]
+    page.locator("#tour-next").click()
+    assert "A01" in page.locator("#detail h2").inner_text()
+    page.locator("#tour-next").click()
+    assert "S13" in page.locator("#detail h2").inner_text()
+    page.locator("#tour-next").click()
+    assert "M01" in page.locator("#detail h2").inner_text()
+    if (root/"holdout-evidence.json").exists():
+        report=json.loads((root/"holdout-evidence.json").read_text())
+        page.locator("#tour-next").click()
+        assert "H01" in page.locator("#detail h2").inner_text()
+        assert page.locator("#cases button").count()==1
+        page.locator("#case-search").fill("")
+        assert page.locator("#cases button").count()==report["case_count"]
+        assert page.locator("#correct-kpi").inner_text()==f'{report["summary"]["hardened_v2"]["correct"]} / {report["case_count"]}'
+        assert "local SDK capture only" in page.locator("#scope").inner_text()
+    else:
+        assert not page.locator("#holdout").is_visible()
+    page.locator("#followup").click()
+    page.locator("#case-search").fill("S13")
     if os.getenv("RELAYGUARD_SCREENSHOT"):page.screenshot(path=os.environ["RELAYGUARD_SCREENSHOT"],full_page=True)
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
