@@ -141,6 +141,8 @@ def run_case(case, mode, model):
     if not isinstance(case,(tuple,list)) or len(case)!=4: raise ValueError("Case must have four fields")
     case_id, message, expected, fault = case
     if not all(isinstance(value,str) for value in case): raise ValueError("Case fields must be strings")
+    if not re.fullmatch(r"[A-Z][A-Z0-9_-]{0,31}",case_id): raise ValueError("Invalid case identifier")
+    if not 1 <= len(message.strip()) <= 4000: raise ValueError("Case message must contain 1 to 4000 characters")
     if expected not in {*POLICIES,"REVIEW"}: raise ValueError("Unknown expected route")
     if fault not in {"normal","transient","permanent","malformed","wrong_action"}: raise ValueError("Unknown fault fixture")
     target = "human_review" if fault in {"permanent","malformed","wrong_action"} or expected=="REVIEW" else POLICIES[expected]

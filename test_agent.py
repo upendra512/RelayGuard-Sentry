@@ -107,6 +107,16 @@ class RelayGuardTests(unittest.TestCase):
         for case,mode in invalid:
             with self.subTest(case=case,mode=mode),self.assertRaises(ValueError):
                 run_case(case,mode,model)
+    def test_case_runner_rejects_invalid_identifiers_and_messages(self):
+        model=Model("fixture","test-fixture")
+        for case in (
+            ("", "message", "ACCESS", "normal"),
+            ("bad id", "message", "ACCESS", "normal"),
+            ("X", "   ", "ACCESS", "normal"),
+            ("X", "a"*4001, "ACCESS", "normal"),
+        ):
+            with self.subTest(case=case),self.assertRaises(ValueError):
+                run_case(case,"fixed",model)
     def test_local_model_response_contract_is_validated(self):
         valid={"message":{"content":" ACCESS \n"},"prompt_eval_count":12,"eval_count":1}
         self.assertEqual(parse_ollama_response(valid),("ACCESS",12,1))
