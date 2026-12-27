@@ -104,6 +104,7 @@ with sync_playwright() as p:
         assert not page.locator("#holdout").is_visible()
     page.locator("#followup").click()
     page.locator("#case-search").fill("S13")
+    assert page.locator("#tour-next").inner_text()=="Start walkthrough →"
     if os.getenv("RELAYGUARD_SCREENSHOT"):page.screenshot(path=os.environ["RELAYGUARD_SCREENSHOT"],full_page=True)
     page.set_viewport_size({"width":390,"height":844})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

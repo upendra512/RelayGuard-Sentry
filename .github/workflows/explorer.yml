@@ -20,8 +20,13 @@ jobs:
       - run: python scripts/explorer_smoke.py
         env:
           RELAYGUARD_SCREENSHOT: relayguard-workbench.png
+      - run: python scripts/record_workbench.py
+        env:
+          RELAYGUARD_VIDEO_DIR: visual-review
       - uses: actions/upload-artifact@v4
         with:
           name: relayguard-visual-review
-          path: relayguard-workbench.png
+          path: |
+            relayguard-workbench.png
+            visual-review/RelayGuard_Evidence_Walkthrough.webm
           retention-days: 7
