@@ -2,9 +2,25 @@
 
 A new standalone submission candidate for the DEV Sentry Agent Tracing Challenge, not NightGuard. The agent routes **fictional** support requests to review queues; it never contacts customers, executes financial transactions, or accesses real customer data. It exposes a controlled migration bug (a legacy success status differs from the current wire contract), fixes redundant retries, and then hardens weak local-model routing against deterministic evidence.
 
+## Verified Sentry cloud pilot — December 21 run, December 27 audit
+
+| Metric | Controlled legacy | Contract-only | Hardened |
+|---|---:|---:|---:|
+| Correct designed outcomes | 1/6 | 4/6 | 6/6 |
+| LLM calls | 18 | 6 | 6 |
+| Total model tokens | 1,455 | 485 | 485 |
+| Tool calls (policy + guard) | 18 | 10 | 16 |
+| Status contract mismatches | 13 | 0 | 0 |
+| Guard route overrides | 0 | 0 | 3 |
+| Median measured duration (ms) | 250.14 | 69.36 | 121.78 |
+
+[Public CPU pilot workflow and trace log](https://github.com/upendra512/RelayGuard-Sentry/actions/runs/50880875087); [sanitized per-case export](pilot-evidence.json). All 18 trace IDs, LLM counts, tool counts and token totals matched the actual Sentry Agents trace table. Sentry showed 18 runs and 44 tool calls. Examples: A01 legacy `935067d9db194a348401087b75a666a5` showed 3 LLM calls, 3 failed `lookup_policy` spans labeled StatusContractMismatch, and 243 tokens; contract-only `43b0d6312ee74e5bbec5188d981dcc41` showed 1 LLM call, 0 errors, 81 tokens. B01 hardened `4884def84a9f4b1aa238541b8eaaa640` showed one LLM call, 80 tokens and both verify_topic and lookup_policy. The guard attributes recorded proposed ACCESS, verified BILLING, disagreement true. The Sentry estimated-cost chart showed no data, not zero reported cost; local CPU inference did not incur an external model API fee. Durations are observations from one runner, not causal speedup measurements. This small designed pilot is separate from the 40-case local comparison below; it is not an independent accuracy benchmark.
+
+The actual Sentry screenshots have been captured for final review; publishing the screenshots requires explicit approval. No further cloud run is needed. The trace IDs already appear in the public workflow log.
+
 ## What is actually verified
 
-One actual CPU inference run, 40 designed fictional cases × 3 agent variants using Qwen2.5 0.5B Instruct GGUF and Sentry Python SDK 3.1.0. The SDK emitted 120 unique traces and 571 spans to a **local transport**, cross-checked against per-case token counts and parent span IDs. No Sentry cloud receipts yet; no chargeable model API. Sentry logs are disabled.
+One actual CPU inference run, 40 designed fictional cases × 3 agent variants using Qwen2.5 0.5B Instruct GGUF and Sentry Python SDK 3.1.0. The SDK emitted 120 unique traces and 571 spans to a **local transport**, cross-checked against per-case token counts and parent span IDs. A separate six-case cloud pilot is verified below; no chargeable model API. Sentry logs are disabled.
 
 | Metric | Controlled legacy | Contract-only fix | Hardened |
 |---|---:|---:|---:|
@@ -50,9 +66,9 @@ For the exact model file used in the initial actual run (a reproducible alternat
 - `python agent.py --backend gguf --gguf PATH_TO_MODEL --model Qwen2.5-0.5B-Instruct-Q4_K_M --suite all --out evidence/replay`
 - The model file is not bundled. No API account is needed for local inference.
 
-## Required final checkpoint — genuine Sentry dashboard evidence
+## Optional replay and final submission checkpoint — genuine Sentry dashboard evidence
 
-1. Create a free Sentry Developer account/project (Python) at https://sentry.io/. Stay on the free plan and decline paid upgrades.
+1. For a new independent reproduction, create a free Sentry Developer account/project (Python) at https://sentry.io/. Stay on the free plan and decline paid upgrades.
 2. Set your project's DSN locally, never publish keys or account-specific data:
    ```powershell
    $env:SENTRY_DSN = "YOUR_PROJECT_DSN"
@@ -61,8 +77,8 @@ For the exact model file used in the initial actual run (a reproducible alternat
    Or use the GGUF model instead, with `--live`. The pilot runs six cases in all three variants, alternating order. The full suite has 40 cases; only run it live if the free quota is sufficient. A warm-up call is outside the measured comparison. Use the same model and settings across variants. Do not claim uploaded traces until actually seen.
    On the public repository, an optional manual-only **Sentry live pilot** workflow runs the same six cases on a standard CPU runner. Only configure `SENTRY_DSN` as an encrypted repository Actions secret in a project you control, review the workflow and quota, and dispatch once. The runner summary supplies trace IDs and measured results; it does not establish cloud receipt.
 3. In Sentry Explore > Agents, filter environment `contest-synthetic` and agent RelayGuard. Open trace IDs printed in the report. Verify model + tool spans and token counts. Capture a baseline contract-mismatch trace, its fixed counterpart, and a hardened trace showing `verify_topic` and disagreement attributes. Use the conversation view if available.
-4. Recompute metrics from this live run, record real screen demo, and use the draft DEV post. Free plan allows Agent Tracing for one user; cap run volume and do not activate paid billing.
-5. Submit **one** entry with #sentrychallenge by 28 Dec 2026 13:29 IST. Include a video or working demo, real Sentry screenshots, and the write-up. Obtain user approval before publishing.
+4. Use the measured pilot results above, attach the reviewed genuine screenshots and use the [draft DEV post](DEV_DRAFT.md). A local demo can be replayed without cloud access. Free plan allows Agent Tracing for one user; cap run volume and do not activate paid billing.
+5. Follow [submission handoff](SUBMISSION_CHECKLIST.md), submit **one** entry with #sentrychallenge by 28 Dec 2026 13:29 IST. Include a video or working demo, real Sentry screenshots, and the write-up. Obtain user approval before publishing.
 
 ## Safety and reproducibility
 The challenge's core is debugging, not pretending a historical failure. The baseline intentionally reproduces a known class of wire-contract mismatch as a controlled experiment. A second problem (model misrouting) was observed with real inference and addressed on this suite by an explicit lexical guard. A human reviews every destination; ambiguous text fails closed. No real data is present. The raw locally captured envelopes include SDK runtime metadata; do not upload them to a public repository without reviewing them. `evidence/` is gitignored; share sanitized reports and genuine dashboard captures instead. Verify local results with `python verify_evidence.py evidence/v2-expanded` when raw envelopes are available locally; for new runs supply their output directory.
