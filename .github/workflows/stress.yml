@@ -2,6 +2,7 @@ name: Fresh synthetic stress evaluation (local trace capture)
 on:
   push:
     branches: [contest-hardening]
+    paths: [agent.py, guard_v2.py, stress_cases.py, stress_run.py, test_stress_guard.py, requirements.txt]
 permissions:
   contents: read
 concurrency:
