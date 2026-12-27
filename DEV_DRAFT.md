@@ -1,6 +1,6 @@
 # RelayGuard: why fixing a retry storm was not enough
 
-> Review draft; attach the authentic Sentry screenshots after sharing approval, and include a working demo link.
+> Review draft; attach the authentic Sentry screenshots after sharing approval, The working public demo is linked below.
 
 ## What I Built
 
@@ -50,7 +50,7 @@ A separate 40-case designed local experiment produced 120 locally captured trace
 - [Actual six-case pilot logs](https://github.com/upendra512/RelayGuard-Sentry/actions/runs/50880875087).
 - [Sanitized case and trace data](https://github.com/upendra512/RelayGuard-Sentry/blob/main/pilot-evidence.json).
 - [Local-only regression](https://github.com/upendra512/RelayGuard-Sentry/actions/runs/52054177165).
-- [Local interactive evidence dashboard](https://github.com/upendra512/RelayGuard-Sentry/blob/main/local-evidence.html): download the raw HTML and open in a browser. It is a generated report, not Sentry UI. Reproduce with `python agent.py --backend ollama --model qwen2.5:0.5b --suite all --out evidence/local-replay`, then `python report.py evidence/local-replay/report.json --out replay.html`. See README for prerequisites and exact GGUF model hash.
+- [Working public demo — expanded local evidence](https://upendra512.github.io/RelayGuard-Sentry/local-evidence.html): opens without a Sentry account. It is a generated evidence report, not Sentry UI or a live inference endpoint. Reproduce with `python agent.py --backend ollama --model qwen2.5:0.5b --suite all --out evidence/local-replay`, then `python report.py evidence/local-replay/report.json --out replay.html`. See README for prerequisites and exact GGUF model hash.
 
 ## Bonus: broken tool calls and wasted tokens
 

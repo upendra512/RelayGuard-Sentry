@@ -39,7 +39,7 @@ The broken baseline abstains on every case, so its 23 correct outcomes are all c
 These are designed examples, not an independent test of real-world accuracy or proof of production robustness; the lexical guard and examples were developed together. A human reviews every destination. No latency causality claim (warm-up/cache effects). No external model API cost; hardware and power excluded.
 
 - [Sanitized per-case evidence](evidence-summary.json) — trace IDs, measured tokens and outcomes; no raw SDK runtime metadata.
-- [Local evidence dashboard](local-evidence.html) — open locally; not a Sentry dashboard.
+- [Public evidence demo](https://upendra512.github.io/RelayGuard-Sentry/local-evidence.html) — verified working on GitHub Pages, opens without sign-in; not a Sentry dashboard. [Offline HTML](local-evidence.html).
 - [Testing details](TEST_RESULTS.md).
 
 ## Free setup on Windows (PowerShell)
