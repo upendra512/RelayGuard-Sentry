@@ -15,6 +15,7 @@ def render(files, out):
     cases=[x for r in reports for x in r["cases"]]
     mode_names={"baseline":"Legacy contract","fixed":"Contract fix","hardened":"Verified route"}
     modes=[m for m in mode_names if m in summaries]
+    if not modes: raise ValueError("Reports contain no recognized agent variants")
     actual=all(r["classification"]=="actual local model" for r in reports)
     def metric(m,key):
         d=summaries[m]

@@ -7,6 +7,13 @@ from report import render
 
 
 class ReportTests(unittest.TestCase):
+    def test_report_requires_a_recognized_variant(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            source=root/"report.json"
+            source.write_text(json.dumps({"classification":"fixture-only","summary":{"unknown":{}},"cases":[]}),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"no recognized agent variants"):
+                render([source],root/"out.html")
     def test_duplicate_variants_cannot_silently_overwrite_metrics(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
