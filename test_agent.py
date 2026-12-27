@@ -126,6 +126,7 @@ class RelayGuardTests(unittest.TestCase):
             {**valid,"message":{"content":"A"*129}},
             {**valid,"prompt_eval_count":True},
             {**valid,"eval_count":-1},
+            {**valid,"eval_count":1_000_001},
         ):
             with self.subTest(bad=bad),self.assertRaises(ValueError):
                 parse_ollama_response(bad)

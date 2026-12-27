@@ -79,7 +79,7 @@ def parse_ollama_response(result):
     content=result["message"].get("content")
     counts=(result.get("prompt_eval_count"),result.get("eval_count"))
     if not isinstance(content,str) or not content.strip() or len(content)>128: raise ValueError("Invalid local model response")
-    if any(isinstance(value,bool) or not isinstance(value,int) or value<0 for value in counts):
+    if any(isinstance(value,bool) or not isinstance(value,int) or not 0<=value<=1_000_000 for value in counts):
         raise ValueError("Invalid local model token counts")
     return content.strip(),counts[0],counts[1]
 
