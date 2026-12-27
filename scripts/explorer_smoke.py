@@ -66,6 +66,7 @@ with sync_playwright() as p:
     assert page.locator("#token-kpi").inner_text()=="493 → 493"
     assert page.locator("#wrong-kpi").inner_text()=="2 → 0"
     assert page.locator("#followup-proof").is_visible()
+    assert page.locator("#followup-proof .proofs a").count()==3
     page.locator("#outcome").select_option("improved")
     assert page.locator("#cases button").count()==5
     page.locator("#outcome").select_option("")
