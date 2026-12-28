@@ -1,7 +1,7 @@
 name: Recorded evidence explorer regression
 on:
   push:
-    branches: [contest-explorer]
+    branches: [contest-explorer, contest-visual-workbench]
 permissions:
   contents: read
 jobs:
@@ -18,3 +18,15 @@ jobs:
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/explorer_smoke.py
+        env:
+          RELAYGUARD_SCREENSHOT: relayguard-workbench.png
+      - run: python scripts/record_workbench.py
+        env:
+          RELAYGUARD_VIDEO_DIR: visual-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relayguard-visual-review
+          path: |
+            relayguard-workbench.png
+            visual-review/RelayGuard_Evidence_Walkthrough.webm
+          retention-days: 7

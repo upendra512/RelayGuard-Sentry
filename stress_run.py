@@ -54,7 +54,7 @@ def verify_capture(report,envelope):
         chat=[s for s in spans if s["name"].startswith("chat ")]
         tool=[s for s in spans if s["name"].startswith("execute_tool ")]
         if len(root)!=1 or len(chat)!=row["model_calls"] or len(tool)!=row["tool_calls"]:
-            raise ValueError("Span counts differ")
+            raise ValueError(f"Span counts differ for {row['case']}/{row['version']}: root={len(root)}, chat={len(chat)}/{row['model_calls']}, tool={len(tool)}/{row['tool_calls']}")
         if not all(s["parent_span_id"]==root[0]["span_id"] for s in chat+tool):
             raise ValueError("Invalid span parent")
         for key,field in (("input_tokens","input_tokens"),("output_tokens","output_tokens")):
